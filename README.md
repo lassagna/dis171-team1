@@ -1,5 +1,18 @@
 # E-commerce Search Engine Project
 
+## 👥 Team 1
+
+🎓 DIS17.1, WS 2026/27
+
+| | Member |
+| --- | --- |
+| 🧑‍💻 | Alessandro Fiorello |
+| 🧑‍💻 | Artjoms Porosins |
+| 👩‍💻 | Nadja Malalla |
+| 🧑‍💻 | Sajjad Rajabi |
+
+---
+
 This repository is the starting point (template) for your search engine. It provides a small web service (REST API) built with [FastAPI](https://fastapi.tiangolo.com/) that talks to an [Elasticsearch](https://www.elastic.co/elasticsearch) instance. **You have to implement the indexing and the search logic yourself**: look for the `TODO` comments in [`app.py`](./app.py).
 
 **Files that you should modify:**
