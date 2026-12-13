@@ -168,4 +168,3 @@ For the online evaluation we use the approach with the higher NDCG@100 on the de
 
 - Bernard, N. (2026). Search Engine Technologies, lectures L1–L6, TH Köln.
 - [TREC Product Search Track](https://trec-product-search.github.io/).
-- Manning, C. D., Raghavan, P. and Schütze, H. (2008). [Introduction to Information Retrieval](http://nlp.stanford.edu/IR-book/). Cambridge University Press.
