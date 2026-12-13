@@ -2,7 +2,8 @@
 
 **Course:** DIS17.1 Search Engine Technologies, WS 2026/27  
 **Team:** Team 1  
-**Members:** Alessandro Fiorello, Artjoms Porosins, Nadja Malalla, Sajjad Rajabi
+**Members:** Alessandro Fiorello, Artjoms Porosins, Nadja Malalla, Sajjad Rajabi  
+**Repo:** https://github.com/lassagna/dis171-team1
 
 ## Contents
 
@@ -18,20 +19,24 @@
 
 ## 1. Use case
 
-An online shop is losing sales because its customers often can't find the products they're looking for. Our job is to explain what causes this issue and build a better search engine.
+An online shop is wants to improve its search engine, as customers struggle to find relevant results to their queries. Our job is to explain what causes this issue and build a better search engine based on the unique needs of this e-commerce setting.
 
-At the moment the shop runs a simple keyword search, with the standard analyzer and BM25 over the title and description fields. This baseline gets NDCG@100 = 0.2603, Recall@100 = 0.3243 and a reciprocal rank of 0.3966. A good solution can be measured against these metrics.
+At the moment the shop runs a simple keyword search, with the standard analyzer and BM25 over the title and description fields. This baseline gets NDCG@100 = 0.2603, Recall@100 = 0.3243 and a reciprocal rank of 0.3966. Completion of the given improvement task can be measured against these metrics. To understand how we can improve the search engine, we first examined the given data and queries (including metadata).
 
-### Typical issues
+### Issues of the use case
 
 - **Queries including many keywords:** The 8,952 development queries have 3.9 words on average, and more than half of them have four words or more, for example "magic chef mini fridge without freezer" or "zipper sweaters for women without hoodie". The keywords may differ in relevance, and a plain keyword search cannot handle negations. The query "fridge without freezer" would currently produce results showing fridges with a freezer.
-- **Customers and shops use different words:** Someone searching for "sneakers" may be looking for products listed as "running shoes", which a keyword search would miss. This is known as the vocabulary mismatch problem.
+- **Vocabulary differences:** Someone searching for "sneakers" may be looking for products listed as "running shoes", which a keyword search would miss. This is known as the vocabulary mismatch problem.
 - **Long product descriptions:** Descriptions have 312 words on average and almost 8,000 at most, so metadata like brand or colour can get lost in a lot of other text.
-- **Messy titles:** e.g. "Women's Light-Weight Bikini Pants (Black/White) - Size: L".
+- **Unstructured titles:** e.g. "Women's Light-Weight Bikini Pants (Black/White) - Size: L". The attributes listed in this title are not structured, which makes it hard to establish their relevance for different information needs.
 
-The use case covers most of what the course is about: building an index with an analysis pipeline, choosing a ranking model, adding words to a query, sorting the top results again and testing all of it with qrels and trec_eval. We can try each of these on real product data and see what it changes.
+### Relevance to our course
 
-We use sparse retrieval, which matches the words of a query with the words in the products. Product queries often contain exact terms like brand names or model numbers, and a word match finds these well. Our data analysis also showed that only 1.45% of the query words appear in no product at all, so most of what customers type is in the data. Sparse retrieval runs in Elasticsearch on our laptops without turning 1.1 million products into vectors first, and we can see which word matched in which field. That helps us explain why an approach works or doesn't.
+The use case covers many elements of our course: building an index with an analysis pipeline, choosing the most fit ranking model, expanding queries, sorting the top results again and testing all of it with qrels and trec_eval. With the provided TREC tools and data we are able to experiment with the methods and technologies discussed in class.
+
+We have decided to use sparse retrieval, as we felt it best suited the skillset of what we learnt in class. Also, the information need (serach for a product) is relatively specific, so sparse approaches can handle this relatively well. Thus, our improvement approaches will focus on appending the search engine for more precise processing of the very large queries and descriptions. Product queries often contain exact terms like brand names or model numbers, and a word match finds these well. Our data analysis also showed that only 1.45% of the query words appear in no product at all, so most of what customers type is already in the data. Sparse retrieval runs in Elasticsearch on our laptops without turning 1.1 million products into vectors first, and we can see which word matched in which field. That helps us explain why an approach works or doesn't.
+
+With the baseline improvements + the two different approaches we build and evaluate, we tried to apply as many techniques as possible to the use case.
 
 ## 2. Available resources
 
@@ -67,9 +72,15 @@ The qrels contain 19 products per query on average, and 79% of these products ar
 
 ## 3. Project outline
 
-Our goal is to beat the baseline on NDCG@100, Recall@100 and MRR (mean reciprocal rank, called reciprocal rank in the baseline results). The data analysis showed problems on two sides. On the product side, descriptions are long and brand or colour get lost in them. On the query side, queries are long, some contain a negation, and they don't always use the shop's words. We propose two approaches that both use the full product data, including the metadata, but try to fix these problems in different places. Approach 1 works on how the products are stored: every piece of information gets its own field and weight, so a word in the title or the brand counts more than the same word somewhere in a description of 312 words. Approach 2 works on how the query is processed and how the results are ordered, since 54.8% of the queries have four or more words and 8.1% contain a negation, which a plain keyword match handles badly. Both are sparse retrieval, so they match the words of a query with the words in the products, and neither builds on the other.
+Our goal is to beat the baseline on NDCG@100, Recall@100 and MRR (mean reciprocal rank, called reciprocal rank in the baseline results). We first ran an exploratory data analysis to establish the features of our queries and data. Knowing the attributes, we were able to point out issues and improvement needs of a classic keyword retrieval:
 
-Both approaches go through the same workflow:
+On the product side, descriptions are long and brand or colour get lost in them. On the query side, queries are long, some contain a negation, and they don't always use the same vocabulray as the store. We propose two approaches that both use the full product data, including the metadata, but try to fix these problems in different places. Both approaches include similar steps at first to establish basic improvement over basic keyword search. We then decided to finetune for two different models, which handle the huge amount of words differently.
+
+Approach 1 uses LM Dirichlet and works on how the products are stored: every piece of information gets its own field and weight, so a word in the title or the brand counts more than the same word somewhere in a description of 312 words. 
+
+Approach 2 uses DFR and works on how the query is processed and how the results are ordered, since 54.8% of the queries have four or more words and 8.1% contain a negation, which a plain keyword match handles badly. 
+
+Both approaches go through the same workflow for the improvements we think should be made in any case:
 
 1. Analyse the corpus and the metadata
 2. Integrate the metadata
@@ -82,7 +93,7 @@ Both approaches go through the same workflow:
 9. Compare the metrics
 10. Choose the best system
 
-Steps 1, 2 and 7 to 10 are the same for both approaches, so the comparison is fair. Steps 3 to 6 are where they differ:
+Steps 1, 2 and 7 to 10 are the same for both approaches. Steps 3 to 6 are where they differ:
 
 | Step                                  | Approach 1                                                                                               | Approach 2                                         |
 |-----------------------------------------|------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
@@ -109,17 +120,17 @@ flowchart TB
   end
 ```
 
-Every change is tested on the development queries with trec_eval. We keep the configuration that works best, but each approach keeps its main idea even if one step doesn't help, and we document those results too.
+We will create runfiles for both approaches in Assignment 3 and will then decide which one we go with in Assignment 4.
 
 ## 4. Approach 1: LM Dirichlet and field weighting
 
-Approach 1 improves how the products are stored in the index. All of it can be done with settings in Elasticsearch.
+Approach 1 improves how the products are stored and structured in the index.
 
 **Step 1: add metadata to the products.** We take brand, bullet_points and color from the catalogue and add them as extra fields. Brand is filled for 94% of the products and bullet points for 87%, so these two should help to find the right products. Colour is missing for about a third of the products, which is why it gets the lowest weight.
 
-**Step 2: define a custom analyzer.** We take our analyzer from Assignment 1, which splits on spaces and punctuation, lowercases and removes English stopwords, and add stemming. Stemming cuts words down to their basic form, so a search for "shirts" also finds "shirt".
+**Step 2: define a custom analyzer.** We take our analyzer from Assignment 1, which splits on spaces and punctuation, lowercases and removes English stopwords, and add stemming.
 
-**Step 3: index the fields separately and weight them.** A word in the title says more about a product than a word somewhere in a long description, so the fields get different weights: title \> brand \> bullet_points \> description \> color, for example title^3, brand^2, bullet_points^1.5, description^1 and color^0.5. This is also our answer to the long descriptions, because brand and colour get their own fields and the description gets a low weight.
+**Step 3: index the fields separately and weight them.** We assume that words in the title are more relevant than words in the description, so the fields get different weights: title \> brand \> bullet_points \> description \> color, for example title^3, brand^2, bullet_points^1.5, description^1 and color^0.5. This is also our solution for the long descriptions, because brand and colour get their own fields and the description gets a low weight.
 
 **Step 4: rank with LM Dirichlet.** Instead of BM25 we use a language model with Dirichlet smoothing, also known as the query likelihood model. In Elasticsearch this is one setting in the index. The smoothing depends on how long a document is, which matters with descriptions of 312 words on average.
 
@@ -127,19 +138,19 @@ Approach 1 improves how the products are stored in the index. All of it can be d
 
 ## 5. Approach 2: DFR and phrase re-ranking
 
-Approach 2 uses the same product data, including the metadata from the catalogue, but puts all of it together with the title and description into one combined field without weights. Instead of the product side it works on the query and the ranking.
+Approach 2 uses the same product data, including the metadata from the catalogue, but puts all of it together with the title and description into one combined field without weights. It is more focused on the query and the ranking.
 
 **Step 1: define an analyzer that keeps product names and model numbers.** It also lowercases, removes stopwords and uses stemming, but it doesn't break model numbers apart. Our analyzer from Assignment 1 turns "AP120H-SL" into "ap120h" and "sl", which can match many unrelated products. Approach 2 keeps the whole number as one token as well.
 
-**Step 2: query expansion with synonyms.** We write a small list of product synonyms like tee = t-shirt, sneakers = trainers or couch = sofa. To find them we look at the development queries where the baseline does badly. Elasticsearch adds the synonyms to the query with a synonym filter, which should help with the vocabulary mismatch problem. We want to keep the list small, about 50 entries, because too many synonyms can pull in wrong products.
+**Step 2: query expansion with synonyms.** We write a small list of product synonyms like tee = t-shirt, sneakers = trainers or couch = sofa. To find them we look at the development queries where the baseline does badly. Elasticsearch adds the synonyms to the query with a synonym filter, which should help with the vocabulary mismatch problem. We aim to keep the list small, about 50 entries, because too many synonyms can pull in the wrong products.
 
-**Step 3: handle negations.** 8.1% of the development queries contain "without", "no", "not" or "non", and "without" alone appears in 5.7% of them, for example "magic chef mini fridge without freezer". A keyword search treats "freezer" like any other word and shows fridges with a freezer. Approach 2 takes the word after the negation out of the query and adds it as a must_not condition, so products that mention it are left out. This can also drop good products whose description says "no freezer", and we'll check how often that happens in Assignment 3.
+**Step 3: handle negations.** 8.1% of the development queries contain "without", "no", "not" or "non"."Without" alone appears in 5.7% of them, for example "magic chef mini fridge without freezer". Stopword removal handles this insufficiently in our baseline engine. A keyword search treats "freezer" like any other word and shows fridges with a freezer. Approach 2 takes the word after the negation out of the query and adds it as a must_not condition, so products that mention it are left out. This can also drop good products whose description says "no freezer", so we'll check how often that happens in Assignment 3.
 
-**Step 4: rank with DFR.** DFR (divergence from randomness) is another ranking model that Elasticsearch offers as a setting. It scores a word higher the more its frequency in a product differs from what chance would give. Using it here means our two approaches also compare two different retrieval models.
+**Step 4: rank with DFR.** DFR (divergence from randomness) is a different ranking model that Elasticsearch offers as a setting. It scores a word higher the more its frequency in a product differs from what chance would give. Because of this, it should prioritise specific brand names, e.g. "hydroflask" instead of "water bottle". Because we are trying to find the most relevant products in an e-commerce setting, we hope that this will improve retrieval quality.
 
 **Step 5: re-rank the top 100 with a phrase match.** Elasticsearch first finds the results as usual and then re-sorts the top 100 with a second, stricter query. Products whose title contains the query words in the same order move up. A simple first query is followed by a more exact second one, and this only needs the rescore option in the search request.
 
-**Hypothesis 2:** most queries have four words or more and 8.1% contain a negation, so we expect Approach 2 to improve the order of the results most, mainly MRR and NDCG@100. Synonyms should help less, because only 1.45% of the query words appear in no product at all. A synonym can still help when a word exists in the collection but not in the relevant product, and we'll check that in Assignment 3.
+**Hypothesis 2:** most queries have four words or more and 8.1% contain a negation, so we expect Approach 2 to improve the order of the results most, mainly MRR and NDCG@100. Synonyms should help less, because only 1.45% of the query words appear in no product at all. A synonym can still help when a word exists in the collection but not in the relevant product, so we'll check that in Assignment 3.
 
 ### Overview of both approaches
 
@@ -158,11 +169,11 @@ Approach 2 uses the same product data, including the metadata from the catalogue
 
 Offline, we create a run file with the top 1000 products per query for each approach and evaluate it with trec_eval on the development queries. We look at three measures:
 
-- **NDCG@100:** are the relevant products near the top? This is our main measure and it's also used for the leaderboard.
-- **Recall@100:** how many of the relevant products do we find at all? Both approaches use the metadata, so both should improve on the baseline here.
-- **MRR:** how high up is the first relevant product, averaged over all queries? This should get better with the re-ranking in Approach 2.
+- **NDCG@100:** Are the relevant products near the top? Our main measure, also used for the leaderboard.
+- **Recall@100:** How many of the relevant products do we find at all? Both approaches use the metadata, so both should improve on the baseline here.
+- **MRR:** How high up is the first relevant product, averaged over all queries? This should get better with the re-ranking in Approach 2.
 
-For the online evaluation we use the approach with the higher NDCG@100 on the development queries and note our choice in the lab book with Assignment 3. Combining both approaches is the obvious next step, and we'd look at it once both runs are evaluated.
+For the online evaluation we currently plan to use the approach with the higher NDCG@100 on the development queries and note our choice in the lab book with Assignment 3. Combining both approaches would be the obvious next step. After evaluation, we will consider improvements based on the different strengths of our two approaches.
 
 ## References
 
